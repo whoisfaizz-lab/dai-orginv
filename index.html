@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Organic Chemistry Diagnostic | MDCAT 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f0f4f8; 
+            overflow-x: hidden;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .page-transition { animation: fadeIn 0.5s ease-out forwards; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Fast Tap Optimization */
+        .fast-tap {
+            touch-action: manipulation;
+        }
+
+        input[type="radio"]:checked + label {
+            border-color: #2563eb; 
+            background-color: #eff6ff; 
+        }
+        input[type="radio"]:checked + label .opt-letter {
+            background-color: #2563eb; 
+            color: white;
+            border-color: #2563eb;
+        }
+        
+        .correct-ans {
+            border-color: #10b981 !important; 
+            background-color: #ecfdf5 !important; 
+            color: #065f46 !important;
+        }
+        .correct-ans .opt-letter {
+            background-color: #10b981 !important;
+            color: white !important;
+            border-color: #10b981 !important;
+        }
+        
+        .wrong-ans {
+            border-color: #ef4444 !important; 
+            background-color: #fef2f2 !important; 
+            color: #991b1b !important;
+        }
+        .wrong-ans .opt-letter {
+            background-color: #ef4444 !important;
+            color: white !important;
+            border-color: #ef4444 !important;
+        }
+
+        @keyframes pulseRed {
+            0%, 100% { background-color: #fef2f2; color: #b91c1c; }
+            50% { background-color: #fee2e2; color: #991b1b; }
+        }
+        .timer-warning {
+            animation: pulseRed 1s infinite;
+            border-color: #ef4444 !important;
+        }
+
+        .slo-bar-bg { background-color: #e2e8f0; border-radius: 9999px; height: 8px; width: 100%; overflow: hidden; }
+        .slo-bar-fill { height: 100%; transition: width 1s ease-in-out; }
+        .progress-bar-fill { transition: width 0.3s ease-in-out; }
+        
+        /* Padding for safe areas on mobile devices */
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center">
+
+    <!-- Screen 1: Access Gate -->
+    <div id="gate-screen" class="min-h-screen w-full flex items-center justify-center p-4 md:p-6 page-transition">
+        <div class="max-w-md w-full bg-white rounded-[2rem] md:rounded-[2.5rem] shadow-2xl p-6 md:p-10 text-center border border-blue-100">
+            <div class="select-none">
+                <h1 class="text-3xl md:text-4xl font-extrabold text-blue-700 mb-1 tracking-tighter">EXAMIFY.PK</h1>
+                <div class="h-1 w-12 bg-blue-600 mx-auto rounded-full mb-4"></div>
+            </div>
+            <h2 class="text-base md:text-lg font-bold text-slate-700 mb-8 uppercase tracking-widest">MDCAT JUNOON BATCH</h2>
+            
+            <div class="space-y-5 md:space-y-6">
+                <div class="relative">
+                    <input type="text" id="access-code" placeholder="ENTER JUNOON CODE" 
+                           class="w-full px-4 py-4 md:px-6 md:py-5 rounded-xl md:rounded-2xl bg-slate-50 border-2 border-transparent focus:border-blue-500 focus:bg-white focus:outline-none text-center text-lg md:text-xl font-black uppercase tracking-[0.2em] transition-all">
+                </div>
+                
+                <button onclick="unlockContent()" 
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-extrabold py-4 md:py-5 rounded-xl md:rounded-2xl shadow-xl shadow-blue-200 transform active:scale-95 transition-all text-base md:text-lg flex items-center justify-center gap-2">
+                    <span>START DIAGNOSTIC</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                
+                <p id="error-msg" class="text-red-500 font-bold text-sm hidden">Invalid Access Code! Contact Admin</p>
+            </div>
+
+            <p class="mt-8 md:mt-10 text-slate-400 text-[10px] md:text-xs font-semibold uppercase tracking-widest">CH 13: ORGANIC CHEMISTRY • 24 MCQs</p>
+        </div>
+    </div>
+
+    <!-- Screen 2: App Container -->
+    <div id="main-app" class="hidden w-full max-w-5xl mx-auto px-0 md:px-8 py-0 md:py-8 flex-col flex-grow page-transition relative pb-28 md:pb-0">
+        
+        <!-- Mobile Optimized Sticky Header -->
+        <header class="sticky top-0 md:top-4 z-40 bg-white/95 backdrop-blur-md shadow-sm md:shadow-md border-b md:border border-blue-100 md:rounded-[2rem] p-3 md:p-6 w-full flex flex-col gap-2 md:flex-row md:justify-between transition-all mb-6 md:mb-8">
+            <div class="flex justify-between items-center w-full md:w-auto">
+                <div class="text-left cursor-pointer select-none flex-shrink-0" id="header-logo">
+                    <h1 class="text-xl md:text-3xl font-extrabold text-blue-700 tracking-tighter hover:scale-105 transition-transform origin-left">EXAMIFY.PK</h1>
+                    <p class="text-[8px] md:text-xs font-bold text-blue-400 uppercase tracking-widest hidden md:block">MDCAT 2026 PREP</p>
+                </div>
+                
+                <!-- Timer Display -->
+                <div id="timer-container" class="bg-red-50 border border-red-200 text-red-700 text-sm md:text-lg font-black rounded-lg md:rounded-xl px-3 py-1.5 md:px-5 md:py-3 shadow-inner flex items-center gap-1.5 md:gap-2">
+                    <i class="fa-solid fa-clock"></i> <span id="timer-display">24:00</span>
+                </div>
+
+                <!-- Desktop Score Display -->
+                <div id="score-display" class="hidden md:hidden bg-white px-6 py-2 rounded-xl border-2 border-blue-600 items-center gap-4 justify-center shadow-md">
+                    <div class="text-right">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Diagnostic Score</p>
+                        <p class="text-xl font-black text-blue-700"><span id="score-value">0</span> / 24</p>
+                    </div>
+                    <div class="h-10 w-10 bg-blue-600 text-white rounded-full flex items-center justify-center text-xl shadow-inner flex-shrink-0">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Attempted Progress Bar -->
+            <div id="progress-container" class="bg-blue-50 border border-blue-100 rounded-lg md:rounded-xl px-3 py-1.5 md:px-3 md:py-2 shadow-inner w-full md:w-64 flex flex-col justify-center">
+                <div class="flex justify-between items-center mb-1 w-full gap-4">
+                    <span class="text-[9px] md:text-[10px] font-black text-blue-600 uppercase tracking-widest">Attempted</span>
+                    <span class="text-[10px] md:text-xs font-black text-blue-800"><span id="attempted-count">0</span> / 24</span>
+                </div>
+                <div class="w-full bg-blue-200/50 rounded-full h-1.5 md:h-2">
+                    <div id="live-progress-bar" class="bg-blue-600 h-1.5 md:h-2 rounded-full progress-bar-fill" style="width: 0%"></div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow flex flex-col w-full px-3 md:px-0">
+            <div class="mb-5 md:mb-8 px-3 md:px-4 border-l-4 border-blue-600">
+                <h2 class="text-lg md:text-2xl font-black text-slate-800 uppercase tracking-tight">Diagnostic Test: Organic Chemistry</h2>
+                <p class="text-slate-500 text-[10px] md:text-sm font-semibold mt-1 md:mt-2">
+                    <i class="fa-solid fa-flask text-blue-500 mr-1 md:mr-1.5"></i>Complete this 24-MCQ test to identify weak areas. Results must be shared to unlock the next lecture.
+                </p>
+            </div>
+
+            <!-- SLO Report (Hidden until submit) -->
+            <div id="slo-report-container" class="hidden mb-8 md:mb-12 bg-white rounded-[1.25rem] md:rounded-[2rem] border md:border-2 border-slate-200 shadow-lg md:shadow-xl p-4 md:p-8 page-transition">
+                <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 md:gap-4 mb-4 md:mb-6 border-b border-slate-100 pb-4 md:pb-5">
+                    <div class="flex items-center gap-3 md:gap-4">
+                        <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xl md:text-2xl shadow-inner shrink-0">
+                            <i class="fa-solid fa-chart-pie"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg md:text-2xl font-black text-slate-800 tracking-tight">Chemistry SLO Calibrator</h2>
+                            <p class="text-slate-500 text-[10px] md:text-sm font-medium mt-0.5 md:mt-1">Detailed performance analysis across Fundamental Organic Chemistry SLOs.</p>
+                        </div>
+                    </div>
+                    <button onclick="document.getElementById('questions-container').scrollIntoView({behavior: 'smooth'})" class="px-4 py-2 md:px-5 md:py-2.5 bg-slate-100 hover:bg-blue-50 text-blue-600 font-bold rounded-lg md:rounded-xl transition-colors flex items-center justify-center gap-2 text-xs md:text-sm whitespace-nowrap active:scale-95">
+                        Review Answers <i class="fa-solid fa-arrow-down"></i>
+                    </button>
+                </div>
+                <div id="slo-list" class="space-y-3 md:space-y-6">
+                    <!-- SLO results injected via JS -->
+                </div>
+            </div>
+
+            <!-- Questions Container -->
+            <div id="questions-container" class="space-y-4 md:space-y-6"></div>
+
+            <!-- Desktop Action Buttons -->
+            <div class="hidden md:flex mt-12 pt-8 border-t-2 border-blue-100 flex-row justify-between items-center gap-4" id="desktop-actions">
+                <button id="submit-btn" class="px-10 py-4 w-full bg-blue-600 text-white font-extrabold rounded-2xl shadow-lg shadow-blue-200 hover:bg-blue-700 active:scale-95 transition-all flex items-center justify-center gap-3 text-lg">
+                    <i class="fa-solid fa-clipboard-check text-xl"></i> SUBMIT DIAGNOSTIC
+                </button>
+                
+                <!-- Post Submit Action Buttons -->
+                <div id="post-submit-actions" class="hidden w-full flex-row gap-4">
+                    <button onclick="shareResultsWhatsApp()" class="flex-1 px-8 py-4 bg-green-500 text-white font-extrabold rounded-2xl shadow-lg shadow-green-200 hover:bg-green-600 active:scale-95 transition-all flex items-center justify-center gap-3 text-lg">
+                        <i class="fa-brands fa-whatsapp text-2xl"></i> SHARE RESULTS
+                    </button>
+                    <button onclick="proceedToLecture()" class="flex-1 px-8 py-4 bg-blue-600 text-white font-extrabold rounded-2xl shadow-lg shadow-blue-200 hover:bg-blue-700 active:scale-95 transition-all flex items-center justify-center gap-3 text-lg">
+                        <i class="fa-solid fa-play text-xl"></i> PROCEED TO LECTURE
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <footer class="mt-10 md:mt-16 mb-4 md:mb-8 py-6 md:py-8 text-center border-t border-slate-200">
+            <p class="text-[10px] md:text-xs font-bold text-slate-400 tracking-[0.2em]">© EXAMIFY.PK - MDCAT PREP <span id="current-year"></span></p>
+        </footer>
+    </div>
+
+    <!-- Mobile Bottom Action Bar -->
+    <div id="mobile-action-bar" class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-slate-200 p-4 z-50 shadow-[0_-5px_15px_-3px_rgba(0,0,0,0.08)] pb-safe transition-transform duration-300 transform translate-y-full">
+        <!-- Pre-submit state -->
+        <div id="mobile-progress-state" class="flex justify-between items-center w-full">
+            <div class="text-left flex flex-col">
+                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Questions</span>
+                <span class="text-sm font-black text-slate-800"><span id="mobile-attempted-count">0</span> / 24</span>
+            </div>
+            <button id="mobile-submit-btn" class="px-6 py-2.5 bg-blue-600 text-white font-extrabold rounded-xl shadow-md shadow-blue-200 active:scale-95 transition-all text-sm flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-check"></i> SUBMIT
+            </button>
+        </div>
+        <!-- Post-submit state -->
+        <div id="mobile-result-state" class="hidden flex-col justify-center items-center w-full gap-3">
+            <div class="flex justify-between items-center w-full">
+                <div class="text-left flex items-center gap-3">
+                    <div class="h-9 w-9 bg-blue-600 text-white rounded-full flex items-center justify-center text-lg shadow-inner">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Score</span>
+                        <span class="text-base font-black text-blue-700"><span id="mobile-score-value">0</span> / 24</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex w-full gap-2">
+                <button onclick="shareResultsWhatsApp()" class="flex-1 py-3 bg-green-500 text-white font-extrabold rounded-xl shadow-md shadow-green-200 active:scale-95 transition-all text-sm flex justify-center items-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> SHARE
+                </button>
+                <button onclick="proceedToLecture()" class="flex-1 py-3 bg-blue-600 text-white font-extrabold rounded-xl shadow-md shadow-blue-200 active:scale-95 transition-all text-sm flex justify-center items-center gap-2">
+                    <i class="fa-solid fa-play"></i> LECTURE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Motivational Easter Egg Modal -->
+    <div id="egg-modal" class="fixed inset-0 bg-blue-900/90 backdrop-blur-md hidden flex-col items-center justify-center z-50 p-6 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-[2rem] md:rounded-[3rem] p-8 md:p-10 max-w-md w-full text-center shadow-2xl scale-0 transition-transform duration-500" id="egg-content">
+            <div class="w-16 h-16 md:w-20 md:h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-5 md:mb-6 border-4 border-blue-100 shadow-inner">
+                <i class="fa-solid fa-flask text-3xl md:text-4xl text-blue-600"></i>
+            </div>
+            <h3 class="text-xl md:text-2xl font-black text-blue-700 mb-3 md:mb-4 uppercase tracking-tighter">Chemistry Unlocked!</h3>
+            <p class="text-sm md:text-base text-slate-600 font-medium leading-relaxed mb-6 md:mb-8 italic">"Organic chemistry is the chemistry of life. Master its fundamentals, and you master the very fabric of existence. Keep up the <span class="text-blue-600 font-bold">Junoon!</span>"</p>
+            <button onclick="closeEgg()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 md:py-4 rounded-xl md:rounded-2xl shadow-lg transition-colors active:scale-95 transform text-sm md:text-base">CONTINUE TEST</button>
+        </div>
+    </div>
+
+    <!-- Lecture Pop-up Modal -->
+    <div id="lecture-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm hidden flex-col items-center justify-center z-50 p-6 opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-[2rem] md:rounded-[3rem] p-8 md:p-10 max-w-md w-full text-center shadow-2xl scale-0 transition-transform duration-500" id="lecture-content">
+            <div class="w-16 h-16 md:w-20 md:h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-5 md:mb-6 border-4 border-blue-100 shadow-inner">
+                <i class="fa-solid fa-graduation-cap text-3xl md:text-4xl text-blue-600"></i>
+            </div>
+            <h3 class="text-xl md:text-2xl font-black text-slate-800 mb-2 uppercase tracking-tighter">Next Step: Lecture</h3>
+            <p class="text-sm md:text-base text-slate-500 font-medium leading-relaxed mb-6 md:mb-8">You have completed the diagnostic test. Please share your score via WhatsApp to unlock the Organic Chemistry lecture.</p>
+            
+            <div class="space-y-3">
+                <button onclick="shareResultsWhatsApp()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3.5 rounded-xl shadow-md transition-colors active:scale-95 flex items-center justify-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> STEP 1: SHARE SCORE
+                </button>
+                <button onclick="window.location.href='#'" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-xl shadow-md transition-colors active:scale-95 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-play"></i> STEP 2: WATCH LECTURE
+                </button>
+                <button onclick="closeLectureModal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold py-3 rounded-xl transition-colors active:scale-95 mt-2">
+                    Review Mistakes First
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const VALID_CODES = ["JUNOON-0010", "JUNOON-0020", "JUNOON-0030"];
+        document.getElementById('current-year').innerText = new Date().getFullYear();
+
+        // PMDC SLO Definitions for Chapter 13: Fundamental Principles of Organic Chemistry
+        const SLO_DEFS = {
+            "13.1": "Definition of Organic Chemistry & Compounds",
+            "13.2": "Structural Classification of Organic Compounds",
+            "13.3": "Functional Groups & Their Properties",
+            "13.4": "Stereoisomerism & Its Types"
+        };
+
+        // 24 Medium-Level MDCAT Chemistry MCQs (Exactly 6 per SLO)
+        const quizData = [
+            // SLO 13.1: Definition of Organic Chemistry & Compounds
+            { id: 1, text: "Who first synthesized an organic compound (urea) from an inorganic substance in the laboratory?", options: ["Lavoisier", "Wöhler", "Berzelius", "Kekulé"], answer: 1, slo: "13.1", exp: "Friedrich Wöhler synthesized urea from ammonium cyanate in 1828, disproving the vital force theory." },
+            { id: 2, text: "Which property of carbon allows it to form long continuous chains and rings?", options: ["Electronegativity", "Catenation", "Isomerism", "Resonance"], answer: 1, slo: "13.1", exp: "Catenation is the unique self-linking property of carbon atoms through covalent bonds to form long chains and rings." },
+            { id: 3, text: "Which of the following compounds is generally considered inorganic despite containing carbon?", options: ["Methane", "Carbon dioxide", "Benzene", "Urea"], answer: 1, slo: "13.1", exp: "Oxides of carbon (like CO₂), carbonates, and bicarbonates are studied under inorganic chemistry." },
+            { id: 4, text: "The 'Vital Force Theory' stated that organic compounds:", options: ["Can only be synthesized from inorganic materials under high heat.", "Can only be synthesized within living organisms.", "Are made exclusively of carbon and hydrogen.", "Contain a vital life-giving gas called oxygen."], answer: 1, slo: "13.1", exp: "The Vital Force Theory proposed that a mysterious 'vital force' found only in living things was required to make organic compounds." },
+            { id: 5, text: "Modern organic chemistry is best defined as the study of:", options: ["Compounds containing oxygen and nitrogen.", "Hydrocarbons and their derivatives.", "Substances extracted from plants only.", "Salts containing carbon."], answer: 1, slo: "13.1", exp: "Today, organic chemistry is defined as the chemistry of hydrocarbons (compounds of C and H) and their derivatives." },
+            { id: 6, text: "Which element is an essential constituent of all organic compounds?", options: ["Nitrogen", "Oxygen", "Carbon", "Sulfur"], answer: 2, slo: "13.1", exp: "Carbon is the fundamental and essential element present in every organic compound." },
+
+            // SLO 13.2: Structural Classification of Organic Compounds
+            { id: 7, text: "Organic compounds containing a benzene ring in their structure are called:", options: ["Alicyclic compounds", "Benzenoid aromatic compounds", "Heterocyclic compounds", "Aliphatic compounds"], answer: 1, slo: "13.2", exp: "Aromatic compounds that contain one or more benzene rings are specifically termed benzenoid aromatic compounds." },
+            { id: 8, text: "Which of the following is a heterocyclic compound?", options: ["Benzene", "Cyclohexane", "Pyridine", "Naphthalene"], answer: 2, slo: "13.2", exp: "Pyridine contains a nitrogen atom in the carbon ring, making it a heterocyclic compound." },
+            { id: 9, text: "Open-chain organic compounds are also known as:", options: ["Aromatic compounds", "Aliphatic compounds", "Alicyclic compounds", "Heterocyclic compounds"], answer: 1, slo: "13.2", exp: "Open-chain (acyclic) compounds are commonly referred to as aliphatic compounds." },
+            { id: 10, text: "Compounds consisting of closed rings of carbon atoms only, without alternating double bonds (non-aromatic), are called:", options: ["Alicyclic compounds", "Aromatic compounds", "Heterocyclic compounds", "Acyclic compounds"], answer: 0, slo: "13.2", exp: "Alicyclic compounds are homocyclic (carbon-only) rings that resemble aliphatic compounds in their properties (e.g., cyclohexane)." },
+            { id: 11, text: "Naphthalene consists of two fused benzene rings. It is an example of:", options: ["A monocyclic aromatic hydrocarbon", "A polycyclic aromatic hydrocarbon", "A heterocyclic aromatic compound", "An alicyclic compound"], answer: 1, slo: "13.2", exp: "Because it contains more than one benzene ring fused together, it is a polycyclic (or polynuclear) aromatic hydrocarbon." },
+            { id: 12, text: "Furan contains four carbon atoms and one oxygen atom in a ring. It is classified as:", options: ["Homocyclic", "Heterocyclic", "Acyclic", "Carbocyclic"], answer: 1, slo: "13.2", exp: "Any ring containing at least one atom other than carbon (like oxygen in furan) is heterocyclic." },
+
+            // SLO 13.3: Functional Groups & Their Properties
+            { id: 13, text: "The functional group –COOH is characteristic of:", options: ["Aldehydes", "Ketones", "Carboxylic acids", "Esters"], answer: 2, slo: "13.3", exp: "The carboxyl group (–COOH) is the defining functional group of carboxylic acids." },
+            { id: 14, text: "An organic compound with the general formula R–O–R is called an:", options: ["Alcohol", "Ester", "Ether", "Ketone"], answer: 2, slo: "13.3", exp: "Ethers feature an oxygen atom bonded to two alkyl or aryl groups (R–O–R)." },
+            { id: 15, text: "Which of the following functional groups contains a carbon-nitrogen triple bond?", options: ["Amine", "Amide", "Nitrile (Cyano)", "Nitro"], answer: 2, slo: "13.3", exp: "Nitriles contain the cyano group (–C≡N), featuring a carbon-nitrogen triple bond." },
+            { id: 16, text: "Compounds having the same molecular formula but different functional groups are called:", options: ["Chain isomers", "Position isomers", "Functional group isomers", "Metamers"], answer: 2, slo: "13.3", exp: "Functional group isomerism occurs when isomers belong to entirely different homologous series (e.g., alcohols vs. ethers)." },
+            { id: 17, text: "The functional group present in an ester is:", options: ["–OH", "–CHO", "–COOR", "–COX"], answer: 2, slo: "13.3", exp: "Esters are characterized by the –COOR linkage, typically formed from a carboxylic acid and an alcohol." },
+            { id: 18, text: "Dimethyl ether and diethyl ether belong to the same homologous series. They differ by a unit of:", options: ["–CH3", "–CH2–", "–OH", "–O–"], answer: 1, slo: "13.3", exp: "Successive members of any homologous series differ from each other by a single methylene (–CH2–) group." },
+
+            // SLO 13.4: Stereoisomerism & Its Types
+            { id: 19, text: "Stereoisomers that are non-superimposable mirror images of each other are called:", options: ["Diastereomers", "Enantiomers", "Metamers", "Tautomers"], answer: 1, slo: "13.4", exp: "Enantiomers are a specific type of optical isomer that act as non-superimposable mirror images (like right and left hands)." },
+            { id: 20, text: "Geometrical isomerism (cis-trans) is most commonly observed in:", options: ["Alkanes", "Alkenes", "Alkynes", "Alcohols"], answer: 1, slo: "13.4", exp: "Alkenes exhibit restricted rotation around the carbon-carbon double bond, leading to cis-trans geometrical isomerism." },
+            { id: 21, text: "A carbon atom bonded to four different groups is known as a:", options: ["Symmetrical carbon", "Chiral carbon", "Tertiary carbon", "Meso carbon"], answer: 1, slo: "13.4", exp: "A chiral (or asymmetric) carbon is an sp3 hybridized carbon bonded to four uniquely different substituents." },
+            { id: 22, text: "A mixture containing equal amounts of d- and l-enantiomers that is optically inactive is called:", options: ["A meso compound", "A racemic mixture", "A diastereomeric mixture", "An optically active mixture"], answer: 1, slo: "13.4", exp: "A racemic mixture (50:50 mixture of enantiomers) is optically inactive due to external compensation." },
+            { id: 23, text: "Conformational isomerism (conformers) arises due to:", options: ["Free rotation around a carbon-carbon single bond", "Restricted rotation around a carbon-carbon double bond", "Presence of a chiral center", "Different arrangements of functional groups"], answer: 0, slo: "13.4", exp: "Conformers are different spatial arrangements of a molecule that result exclusively from free rotation about single (sigma) bonds." },
+            { id: 24, text: "Compounds that exhibit optical isomerism must possess:", options: ["A plane of symmetry", "Molecular asymmetry (Chirality)", "A carbon-carbon double bond", "Identical groups on a carbon atom"], answer: 1, slo: "13.4", exp: "The fundamental condition for optical isomerism is chirality—the molecule must be asymmetric and lack a plane of symmetry." }
+        ];
+
+        let userAnswers = {}; 
+        let isSubmitted = false;
+        let eggClicks = 0;
+        let finalTestScore = 0; 
+        
+        let totalTimeSeconds = quizData.length * 60; // 24 mins
+        let timerInterval;
+
+        const gateScreen = document.getElementById('gate-screen');
+        const mainApp = document.getElementById('main-app');
+        const questionsContainer = document.getElementById('questions-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const scoreDisplay = document.getElementById('score-display');
+        const scoreValue = document.getElementById('score-value');
+        const errorMsg = document.getElementById('error-msg');
+        const timerDisplay = document.getElementById('timer-display');
+        const timerContainer = document.getElementById('timer-container');
+        const sloReportContainer = document.getElementById('slo-report-container');
+        const mobileActionBar = document.getElementById('mobile-action-bar');
+        const desktopActions = document.getElementById('desktop-actions');
+        const postSubmitActions = document.getElementById('post-submit-actions');
+
+        function unlockContent() {
+            const input = document.getElementById('access-code').value.trim().toUpperCase();
+            if (VALID_CODES.includes(input)) {
+                gateScreen.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+                mainApp.classList.add('flex');
+                
+                mobileActionBar.classList.remove('translate-y-full');
+                
+                loadQuestions();
+                startTimer();
+            } else {
+                errorMsg.classList.remove('hidden');
+                setTimeout(() => errorMsg.classList.add('hidden'), 2000);
+            }
+        }
+
+        document.getElementById('access-code').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') unlockContent();
+        });
+
+        function init() {
+            submitBtn.addEventListener('click', () => gradeTest(false));
+            document.getElementById('mobile-submit-btn').addEventListener('click', () => gradeTest(false));
+        }
+
+        function startTimer() {
+            totalTimeSeconds = quizData.length * 60;
+            updateTimerUI();
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                totalTimeSeconds--;
+                updateTimerUI();
+
+                if(totalTimeSeconds <= 60) {
+                    timerContainer.classList.add('timer-warning');
+                }
+
+                if (totalTimeSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerContainer.classList.remove('timer-warning');
+                    timerDisplay.innerText = "00:00";
+                    gradeTest(true); 
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            let minutes = Math.floor(totalTimeSeconds / 60);
+            let seconds = totalTimeSeconds % 60;
+            const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            timerDisplay.innerText = timeString;
+            
+            if (!isSubmitted) {
+                document.title = `(${timeString}) Organic Chemistry | MDCAT`;
+            }
+        }
+
+        function loadQuestions() {
+            userAnswers = {};
+            isSubmitted = false;
+            document.title = "Organic Chemistry Diagnostic | MDCAT 2026";
+            
+            document.getElementById('progress-container').classList.remove('hidden');
+            document.getElementById('progress-container').classList.add('flex');
+            scoreDisplay.classList.add('hidden');
+            scoreDisplay.classList.remove('md:flex');
+            
+            document.getElementById('mobile-progress-state').classList.remove('hidden');
+            document.getElementById('mobile-progress-state').classList.add('flex');
+            document.getElementById('mobile-result-state').classList.add('hidden');
+            document.getElementById('mobile-result-state').classList.remove('flex');
+            
+            sloReportContainer.classList.add('hidden');
+            submitBtn.classList.remove('hidden');
+            postSubmitActions.classList.add('hidden');
+            postSubmitActions.classList.remove('flex');
+            
+            timerContainer.classList.remove('hidden', 'timer-warning');
+            questionsContainer.innerHTML = '';
+            
+            updateProgressUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            quizData.forEach((q, index) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'bg-white p-5 md:p-8 rounded-[1.25rem] md:rounded-[2rem] border border-blue-100 shadow-sm hover:shadow-md transition-shadow duration-300';
+                qDiv.id = `q-container-${q.id}`;
+                
+                let html = `
+                    <div class="flex items-start mb-4 md:mb-6">
+                        <span class="flex-shrink-0 bg-blue-100 text-blue-700 font-black w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center mr-3 md:mr-4 text-xs md:text-sm border border-blue-200">${index + 1}</span>
+                        <div><h3 class="text-slate-800 font-bold text-sm md:text-xl leading-relaxed mt-1 md:mt-0 break-words">${q.text}</h3></div>
+                    </div>
+                    <div class="space-y-2.5 md:space-y-3 pl-0 md:pl-14">
+                `;
+
+                q.options.forEach((opt, optIdx) => {
+                    const optId = `q${q.id}_opt${optIdx}`;
+                    html += `
+                        <div class="relative group">
+                            <input type="radio" name="q${q.id}" id="${optId}" value="${optIdx}" class="peer sr-only" onchange="handleSelect(${q.id}, ${optIdx})">
+                            <label for="${optId}" class="fast-tap flex items-center p-3 md:p-4 border-2 border-slate-100 rounded-xl cursor-pointer hover:bg-blue-50/50 hover:border-blue-200 transition-colors duration-75 bg-white select-none">
+                                <span class="opt-letter w-7 h-7 md:w-8 md:h-8 rounded-full border-2 border-slate-200 mr-3 md:mr-4 flex items-center justify-center text-xs md:text-sm font-black text-slate-400 group-hover:border-blue-300 group-hover:text-blue-400 transition-colors duration-75 flex-shrink-0">
+                                    ${String.fromCharCode(65 + optIdx)}
+                                </span>
+                                <span class="text-slate-600 font-semibold text-sm md:text-[15px] leading-snug break-words">${opt}</span>
+                            </label>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>
+                         <div id="feedback-${q.id}" class="hidden mt-5 md:mt-6 pl-0 md:pl-14 text-xs md:text-sm font-bold p-3 md:p-4 rounded-xl"></div>
+                         <div id="exp-${q.id}" class="hidden mt-2.5 md:mt-3 pl-0 md:pl-14 text-xs md:text-sm text-slate-500 font-medium leading-relaxed">
+                             <strong class="text-blue-600">Explanation:</strong> ${q.exp}
+                         </div>`;
+                
+                qDiv.innerHTML = html;
+                questionsContainer.appendChild(qDiv);
+            });
+        }
+
+        window.handleSelect = function(qId, optIdx) {
+            if (!isSubmitted) {
+                userAnswers[qId] = optIdx;
+                updateProgressUI();
+            }
+        };
+
+        function updateProgressUI() {
+            const attemptedCount = Object.keys(userAnswers).length;
+            document.getElementById('attempted-count').innerText = attemptedCount;
+            const percentage = (attemptedCount / quizData.length) * 100;
+            document.getElementById('live-progress-bar').style.width = percentage + '%';
+            document.getElementById('mobile-attempted-count').innerText = attemptedCount;
+        }
+
+        function gradeTest(isAutoSubmit) {
+            clearInterval(timerInterval); 
+            timerContainer.classList.add('hidden'); 
+            timerContainer.classList.remove('timer-warning');
+            
+            document.getElementById('progress-container').classList.add('hidden');
+            document.getElementById('progress-container').classList.remove('flex');
+            
+            document.title = "Diagnostic Results | Organic Chemistry";
+
+            let score = 0;
+            isSubmitted = true;
+            
+            submitBtn.classList.add('hidden');
+            postSubmitActions.classList.remove('hidden');
+            postSubmitActions.classList.add('flex');
+
+            let sloStats = {};
+            Object.keys(SLO_DEFS).forEach(key => {
+                sloStats[key] = { total: 0, correct: 0 };
+            });
+
+            quizData.forEach(q => {
+                const selected = userAnswers[q.id];
+                const correct = q.answer;
+                const inputs = document.getElementsByName(`q${q.id}`);
+                
+                if (sloStats[q.slo]) {
+                    sloStats[q.slo].total++;
+                }
+
+                inputs.forEach(input => input.disabled = true);
+                
+                const feedbackDiv = document.getElementById(`feedback-${q.id}`);
+                const expDiv = document.getElementById(`exp-${q.id}`);
+                
+                feedbackDiv.classList.remove('hidden');
+                expDiv.classList.remove('hidden');
+
+                if (selected === correct) {
+                    score++;
+                    if (sloStats[q.slo]) sloStats[q.slo].correct++;
+                    
+                    document.querySelector(`label[for="q${q.id}_opt${selected}"]`).classList.add('correct-ans');
+                    feedbackDiv.classList.add('bg-green-50', 'text-green-700', 'border', 'border-green-200');
+                    feedbackDiv.innerHTML = `<i class="fa-solid fa-circle-check mr-2 text-green-500 text-base md:text-lg"></i> Correct`;
+                } else {
+                    if (selected !== undefined) {
+                        document.querySelector(`label[for="q${q.id}_opt${selected}"]`).classList.add('wrong-ans');
+                    }
+                    document.querySelector(`label[for="q${q.id}_opt${correct}"]`).classList.add('correct-ans');
+                    feedbackDiv.classList.add('bg-red-50', 'text-red-700', 'border', 'border-red-200');
+                    
+                    let msg = "Incorrect.";
+                    if (selected === undefined) {
+                        msg = isAutoSubmit ? "Time's up! Unanswered." : "Left Blank.";
+                    }
+                    feedbackDiv.innerHTML = `<i class="fa-solid fa-circle-xmark mr-2 text-red-500 text-base md:text-lg"></i> ${msg} The correct answer is <strong>Option ${String.fromCharCode(65 + correct)}</strong>.`;
+                }
+            });
+
+            finalTestScore = score;
+
+            scoreValue.innerText = score;
+            scoreDisplay.classList.remove('hidden');
+            scoreDisplay.classList.add('md:flex');
+            
+            document.getElementById('mobile-score-value').innerText = score;
+            document.getElementById('mobile-progress-state').classList.add('hidden');
+            document.getElementById('mobile-progress-state').classList.remove('flex');
+            document.getElementById('mobile-result-state').classList.remove('hidden');
+            document.getElementById('mobile-result-state').classList.add('flex');
+            
+            generateSLOReport(sloStats);
+
+            if (score / quizData.length >= 0.8) {
+                confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 }, colors: ['#2563eb', '#10b981', '#ffffff'] });
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Auto-show lecture modal 3 seconds after submission
+            setTimeout(proceedToLecture, 3000);
+        }
+
+        function generateSLOReport(stats) {
+            const list = document.getElementById('slo-list');
+            list.innerHTML = '';
+
+            Object.keys(stats).forEach(sloKey => {
+                const stat = stats[sloKey];
+                if(stat.total === 0) return;
+
+                const percentage = Math.round((stat.correct / stat.total) * 100);
+                
+                let badgeColor, badgeText, barColor;
+                if (percentage >= 80) {
+                    badgeColor = 'bg-green-100 text-green-700 border-green-200';
+                    badgeText = 'Strong';
+                    barColor = 'bg-green-500';
+                } else if (percentage >= 50) {
+                    badgeColor = 'bg-yellow-100 text-yellow-700 border-yellow-200';
+                    badgeText = 'Review Needed';
+                    barColor = 'bg-yellow-400';
+                } else {
+                    badgeColor = 'bg-red-100 text-red-700 border-red-200';
+                    badgeText = 'Weak Area';
+                    barColor = 'bg-red-500';
+                }
+
+                const html = `
+                    <div class="p-3 md:p-4 rounded-xl border border-slate-100 bg-slate-50">
+                        <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-2 md:mb-3">
+                            <div>
+                                <span class="text-[10px] md:text-xs font-black text-slate-400 uppercase tracking-widest mr-2">SLO ${sloKey}</span>
+                                <span class="font-bold text-sm md:text-base text-slate-700">${SLO_DEFS[sloKey]}</span>
+                            </div>
+                            <span class="px-2.5 py-1 text-[9px] md:text-[10px] font-black uppercase tracking-widest border rounded-full self-start sm:self-auto ${badgeColor}">
+                                ${badgeText}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-3 md:gap-4">
+                            <div class="slo-bar-bg flex-grow">
+                                <div class="slo-bar-fill ${barColor}" style="width: ${percentage}%"></div>
+                            </div>
+                            <span class="font-black text-xs md:text-sm text-slate-600 min-w-[2.5rem] md:min-w-[3rem] text-right">${percentage}%</span>
+                        </div>
+                    </div>
+                `;
+                list.innerHTML += html;
+            });
+
+            sloReportContainer.classList.remove('hidden');
+        }
+
+        // WhatsApp and Proceed Features
+        function shareResultsWhatsApp() {
+            const message = `Hello Sir! I have completed the MDCAT Junoon Chemistry Diagnostic Test (Ch 13: Fundamental Principles).\n\nMy Score is: ${finalTestScore} / 24\n\nPlease grant me access to the next lecture.`;
+            const whatsappUrl = `https://wa.me/923108447871?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function proceedToLecture() {
+            const modal = document.getElementById('lecture-modal');
+            const content = document.getElementById('lecture-content');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                content.classList.remove('scale-0');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeLectureModal() {
+            const modal = document.getElementById('lecture-modal');
+            const content = document.getElementById('lecture-content');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-0');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        document.getElementById('header-logo').addEventListener('click', () => {
+            eggClicks++;
+            if (eggClicks === 7) {
+                confetti({ particleCount: 300, spread: 120, origin: { y: 0.6 }, colors: ['#2563eb', '#ffffff', '#60a5fa'] });
+                const modal = document.getElementById('egg-modal');
+                const content = document.getElementById('egg-content');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    content.classList.remove('scale-0');
+                    content.classList.add('scale-100');
+                }, 10);
+                eggClicks = 0;
+            }
+        });
+
+        function closeEgg() {
+            const modal = document.getElementById('egg-modal');
+            const content = document.getElementById('egg-content');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-0');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                modal.classList.remove('flex');
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        init();
+    </script>
+</body>
+</html>
